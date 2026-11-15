@@ -6,7 +6,7 @@
 
 ## Milestones
 
-### M1 — Scaffold + v0 live (Week 7, Nov 15) ✅
+### M1 — Scaffold + v0 live (Week 6, Nov 15) ✅
 - [x] Repo, CLAUDE.md, PLAN.md, LOG.md
 - [x] Skill ladders: push, pull, legs, core, conditioning (`lib/progressions.ts`)
 - [x] Workout logging with deterministic level-ups
@@ -15,7 +15,7 @@
 - [x] Coach "memory": the coach can save short notes about you that feed future replies
 - [x] Deployed as a static site on GitHub Pages (bryanhuynh11.github.io/coach)
 
-### M2 — Real accounts and persistence (Week 8, by Nov 22)
+### M2 — Real accounts and persistence (Week 7, by Nov 22)
 - [ ] Pick a backend that works without Vercel: Supabase (auth + Postgres, callable from a static site) is the front-runner
 - [ ] Auth (email magic link)
 - [ ] Tables: users, sessions, coach_notes
@@ -23,13 +23,13 @@
 - [ ] Migrate localStorage data on first sign-in
 - [ ] Onboard 3 real users; collect feedback in `docs/feedback.md`
 
-### M3 — A coach that actually learns (Week 9, by Nov 29)
+### M3 — A coach that actually learns (Week 8, by Nov 29)
 - [ ] Weekly program generation from the user's levels and schedule
 - [ ] Memory summarization: compress old notes into a profile
 - [ ] Eval set: 20 coaching prompts with expected behaviors (safety, uses user data, specific); scored by script
 - [ ] Cost/latency logging per coach call
 
-### M4 — Polish and show (Week 10, by Dec 7)
+### M4 — Polish and show (Week 9, by Dec 7)
 - [ ] MMA rounds timer (work/rest intervals)
 - [ ] Progress charts per ladder
 - [ ] 5+ users; usage numbers for the demo

@@ -1,0 +1,27 @@
+:root { --bg:#0e0f11; --panel:#17191c; --line:#2a2d32; --text:#eceef0; --muted:#9aa0a8; --accent:#e4572e; --ok:#3fb950; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.02em; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+.sub { color: var(--muted); margin: 0 0 20px; }
+.tabs { display:flex; gap:6px; margin-bottom:20px; border-bottom:1px solid var(--line); }
+.tabs button { background:none; border:0; color:var(--muted); padding:10px 14px; font-size:15px; cursor:pointer; border-bottom:2px solid transparent; }
+.tabs button.on { color:var(--text); border-color:var(--accent); }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.grow { flex:1; }
+.muted { color: var(--muted); font-size: 13px; }
+.pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+.bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:8px; }
+.bar > div { height:100%; background:var(--accent); }
+input, select, textarea { background:#0b0c0e; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font:inherit; }
+input[type=number] { width: 72px; }
+button.primary { background:var(--accent); color:white; border:0; border-radius:6px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
+button.ghost { background:none; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font:inherit; cursor:pointer; }
+button:disabled { opacity:.5; cursor:default; }
+.msg { padding:10px 12px; border-radius:8px; margin-bottom:8px; white-space:pre-wrap; }
+.msg.user { background:#22252a; margin-left:15%; }
+.msg.assistant { background:#1b1f24; border-left:3px solid var(--accent); margin-right:15%; }
+.toast { color: var(--ok); font-weight:600; }
+table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }

@@ -50,7 +50,7 @@ export default function Meals({ state, setState }: Props) {
     <section>
       <div className="card row">
         <label>Name <input value={state.name ?? ""} onChange={(e) => setState((s) => ({ ...s, name: e.target.value }))} placeholder="Your name" /></label>
-        <label>Starting weight (lb) <input type="number" value={state.weightLb ?? 170} onChange={(e) => setState((s) => ({ ...s, weightLb: Number(e.target.value) || undefined }))} /></label>
+        <label>Starting weight (lb) <input type="number" placeholder="170" value={state.weightLb ?? ""} onChange={(e) => { const v = e.target.value; setState((s) => ({ ...s, weightLb: v === "" ? undefined : Number(v) || undefined })); }} /></label>
         <label>Goal{" "}
           <select value={goal} onChange={(e) => setState((s) => ({ ...s, goal: e.target.value }))}>
             <option value="cut">Cut (lose fat)</option>
@@ -96,7 +96,7 @@ export default function Meals({ state, setState }: Props) {
           <div><b>{t.fatG}g</b> <span className="muted">fat</span></div>
         </div>
         <p className="muted">
-          Based on {avg ? `your 7-day average (${avg} lb)` : `your starting weight (${weight} lb)`}
+          Based on {avg ? `your 7-day average (${avg} lb)` : state.weightLb ? `your starting weight (${weight} lb)` : `170 lb until you enter your weight`}
           {state.calorieAdjust ? `, including a ${state.calorieAdjust > 0 ? "+" : ""}${state.calorieAdjust} kcal adjustment from your trend` : ""}.
           Rough estimates; the app changes them at most every 2 weeks, by 200 kcal, within ±600.
           {state.calorieAdjust !== 0 && <> <button className="ghost" style={{ padding: "0 6px" }} onClick={() => setState((s) => ({ ...s, calorieAdjust: 0, lastAdjustDate: undefined }))}>Reset adjustment</button></>}

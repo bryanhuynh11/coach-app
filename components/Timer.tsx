@@ -71,7 +71,21 @@ export default function Timer() {
   }
   function reset() { stop(); setElapsed(0); base.current = 0; prev.current = null; }
 
-  const set = (k: keyof TimerConfig, v: number) => { reset(); setCfg((c) => ({ ...c, [k]: Math.max(k === "restSec" || k === "warnSec" ? 0 : 1, v || 0) })); };
+  // Inputs keep what you type (even empty) and only update the timer when it's a valid number.
+  const [draft, setDraft] = useState<Partial<Record<keyof TimerConfig, string>>>({});
+  const minFor = (k: keyof TimerConfig) => (k === "restSec" || k === "warnSec" ? 0 : 1);
+  const field = (k: keyof TimerConfig) => ({
+    type: "number",
+    min: minFor(k),
+    value: draft[k] ?? String(cfg[k]),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      const v = e.target.value;
+      setDraft((d) => ({ ...d, [k]: v }));
+      const n = Math.round(Number(v));
+      if (v !== "" && Number.isFinite(n) && n >= minFor(k)) { reset(); setCfg((c) => ({ ...c, [k]: n })); }
+    },
+    onBlur: () => setDraft((d) => ({ ...d, [k]: undefined })),
+  });
   const label = st.phase === "done" ? "Done" : st.phase === "rest" ? `Rest · next is round ${st.round + 1}` : `Round ${st.round} of ${cfg.rounds}`;
   const warn = st.phase === "round" && st.remaining <= cfg.warnSec && running;
 
@@ -94,16 +108,16 @@ export default function Timer() {
         <h2>Rounds</h2>
         <div className="row">
           <select value={PRESETS.findIndex((p) => JSON.stringify(p.config) === JSON.stringify(cfg))}
-            onChange={(e) => { reset(); const p = PRESETS[Number(e.target.value)]; if (p) setCfg(p.config); }}>
+            onChange={(e) => { reset(); setDraft({}); const p = PRESETS[Number(e.target.value)]; if (p) setCfg(p.config); }}>
             <option value={-1}>Custom</option>
             {PRESETS.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
           </select>
         </div>
         <div className="row" style={{ marginTop: 10 }}>
-          <label className="muted">Rounds <input type="number" min={1} value={cfg.rounds} onChange={(e) => set("rounds", Number(e.target.value))} /></label>
-          <label className="muted">Round (sec) <input type="number" min={1} value={cfg.roundSec} onChange={(e) => set("roundSec", Number(e.target.value))} /></label>
-          <label className="muted">Rest (sec) <input type="number" min={0} value={cfg.restSec} onChange={(e) => set("restSec", Number(e.target.value))} /></label>
-          <label className="muted">Warning (sec) <input type="number" min={0} value={cfg.warnSec} onChange={(e) => set("warnSec", Number(e.target.value))} /></label>
+          <label className="muted">Rounds <input {...field("rounds")} /></label>
+          <label className="muted">Round (sec) <input {...field("roundSec")} /></label>
+          <label className="muted">Rest (sec) <input {...field("restSec")} /></label>
+          <label className="muted">Warning (sec) <input {...field("warnSec")} /></label>
         </div>
       </div>
     </section>

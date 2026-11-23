@@ -5,9 +5,9 @@ import { getApiKey } from "../lib/storage.ts";
 import { WEEKDAYS, defaultProgram, parseProgram, programRequest, sortDays } from "../lib/program.ts";
 import { askCoach, coachMode } from "../lib/coachClient.ts";
 
-type Props = { state: AppState; setState: (f: (s: AppState) => AppState) => void; signedIn: boolean };
+type Props = { state: AppState; setState: (f: (s: AppState) => AppState) => void; signedIn: boolean; onSignIn: () => void };
 
-export default function Plan({ state, setState, signedIn }: Props) {
+export default function Plan({ state, setState, signedIn, onSignIn }: Props) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const mode = coachMode(signedIn, getApiKey());
@@ -58,7 +58,7 @@ export default function Plan({ state, setState, signedIn }: Props) {
           </button>
           <button className="ghost" disabled={busy} onClick={() => generate(false)}>Quick default plan</button>
         </div>
-        {mode === "offline" && <p className="muted" style={{ marginBottom: 0 }}>Sign in (or add an API key in Coach) to let the coach build your week.</p>}
+        {mode === "offline" && <p className="muted" style={{ marginBottom: 0 }}><button className="link" onClick={onSignIn}>Sign in</button> to let the coach build your week.</p>}
         {msg && <p className="muted" style={{ color: "#f0883e", marginBottom: 0 }}>{msg}</p>}
       </div>
 

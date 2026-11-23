@@ -9,13 +9,13 @@ TCSS 490 Artifact 5 (moonshot). Owner: Bryan Huynh. Final show and tell: Mon Dec
 ## Stack
 - Next.js 15 (App Router) + React 19 + TypeScript. No UI library; plain CSS in `app/globals.css`.
 - Static export (`output: "export"`, basePath `/coach`), hosted on GitHub Pages inside the portfolio repo. Deploy with `npm run deploy:portfolio`, then push the portfolio repo. Live at https://bryanhuynh11.github.io/coach/
-- **Supabase** (optional at build time): magic-link auth, `app_state` table (one JSON row per user, RLS), and the `coach` Edge Function. Configured by `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`. Without them `lib/supabase.ts` exports null and the app runs localStorage-only. Setup: `docs/SETUP-SUPABASE.md`.
+- **Supabase** (optional at build time): email + password auth (sign up, sign in, password reset; magic link as an option), `app_state` table (one JSON row per user, RLS), and the `coach` Edge Function. Configured by `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`. Without them `lib/supabase.ts` exports null and the app runs localStorage-only. Setup: `docs/SETUP-SUPABASE.md`.
 - **AI coach, three modes** (`lib/coachClient.ts`): `server` (signed in → Edge Function holds the Anthropic key, daily limit, logs tokens/latency to `coach_usage`), `key` (user's own key from the browser), `offline` (`lib/fallbackCoach.ts`).
 - The coach rules exist twice: `lib/coachPrompt.ts` and `supabase/functions/coach/index.ts`. Change both together.
 
 ## Layout
 - `app/page.tsx` — tabs (Train, Plan, Timer, Meals, Coach), sign-in, local save + debounced cloud sync
-- `components/` — one per tab, plus `AuthBar`
+- `components/` — one per tab, plus `AuthMenu` (Sign in / Sign up in the top right, modal, password reset)
 - `lib/progressions.ts` — skill ladders and the level-up rule. **Single source of truth for exercises.**
 - `lib/program.ts` — weekly plan: coach returns JSON, `parseProgram` validates it and fills ladder items from current levels; `defaultProgram` is the fallback
 - `lib/weight.ts` — weigh-ins, 7-day average, and the 2-week rule that suggests ±200 kcal

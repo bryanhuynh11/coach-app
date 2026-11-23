@@ -5,7 +5,9 @@ Accounts, cloud sync and the no-API-key coach need a Supabase project. Until thi
 ## 1. Create the project
 1. Sign up at https://supabase.com (free plan) and create a project named `coach-app`. Save the database password somewhere safe.
 2. **SQL Editor → New query**: paste all of `supabase/migrations/0001_init.sql` and click **Run**.
-3. **Authentication → URL Configuration**:
+3. **Authentication → Sign In / Providers → Email**: leave it on. "Confirm email" on means new users must click a link before signing in; turn it off while testing with friends if you want instant sign-up.
+   Supabase's built-in email only sends a few emails per hour. That's fine for you and a couple of friends; set up custom SMTP (Authentication → Emails) before inviting more people.
+4. **Authentication → URL Configuration**:
    - Site URL: `https://bryanhuynh11.github.io/coach/`
    - Redirect URLs: add `https://bryanhuynh11.github.io/coach/` and `http://localhost:3000/coach/`
 

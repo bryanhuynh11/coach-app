@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what was planned, what changed, what's next.
 
+## 2026-11-22 — Session 2b: sign-in UI, input fixes
+- Feedback from using it: clearing "Starting weight" snapped back to 170, and the timer's number boxes snapped to 1. Inputs now keep an empty value while you type.
+- Asked for Sign in / Sign up in the top right. Replaced the magic-link bar with `AuthMenu`: email + password sign-up and sign-in, forgot-password flow (handles Supabase's PASSWORD_RECOVERY event), magic link kept as an option. Coach and Plan tabs get a Sign in button when the coach is offline.
+- Until Supabase is configured, the buttons open a note that accounts aren't switched on yet.
+
 ## 2026-11-22 — Session 2: Milestone 2
 **Plan:** Make the app usable by other people (accounts, a coach without an API key) and add three features I'll use daily: round timer, weight trend, weekly program.
 

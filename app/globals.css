@@ -41,3 +41,13 @@ table { width:100%; border-collapse:collapse; } td, th { text-align:left; paddin
 .timer.phase-rest .phase, .timer.phase-rest .clock { color: var(--ok); }
 .timer.warn { background:#2a1712; }
 button.big { padding: 12px 28px; font-size: 17px; }
+header.top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:4px; }
+.authmenu { position:relative; flex-shrink:0; }
+.authmenu .dropdown { position:absolute; right:0; top:110%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; min-width:200px; display:grid; gap:8px; z-index:20; }
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:flex-start; justify-content:center; padding:10vh 16px; z-index:50; }
+.modal { width:100%; max-width:380px; margin:0; }
+.authform { display:grid; gap:12px; margin-top:14px; }
+.authform label { display:grid; gap:4px; color:var(--muted); font-size:13px; }
+.authform button.primary { padding:10px; }
+button.link { background:none; border:0; padding:0; color:var(--accent); font:inherit; cursor:pointer; text-decoration:underline; }
+.error { color:#f0883e; }

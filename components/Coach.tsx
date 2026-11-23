@@ -6,15 +6,15 @@ import { askCoach, coachMode } from "../lib/coachClient.ts";
 import { extractNote } from "../lib/coachPrompt.ts";
 import { fallbackReply } from "../lib/fallbackCoach.ts";
 
-type Props = { state: AppState; setState: (f: (s: AppState) => AppState) => void; signedIn: boolean };
+type Props = { state: AppState; setState: (f: (s: AppState) => AppState) => void; signedIn: boolean; onSignIn: () => void };
 
 const MODE_LABEL = {
   server: "AI coach on (signed in).",
   key: "AI coach on (your API key).",
-  offline: "Offline coach. Sign in, or add your own Anthropic API key, to turn on the AI coach.",
+  offline: "Offline coach. Sign in to turn on the AI coach (or use your own Anthropic API key).",
 };
 
-export default function Coach({ state, setState, signedIn }: Props) {
+export default function Coach({ state, setState, signedIn, onSignIn }: Props) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(getApiKey());
@@ -47,6 +47,7 @@ export default function Coach({ state, setState, signedIn }: Props) {
       <div className="card">
         <div className="row">
           <div className="grow muted">{MODE_LABEL[mode]}</div>
+          {mode === "offline" && <button className="primary" onClick={onSignIn}>Sign in</button>}
           {!signedIn && <button className="ghost" onClick={() => setShowKey(!showKey)}>{showKey ? "Close" : "Own API key"}</button>}
           {state.chat.length > 0 && <button className="ghost" onClick={() => setState((s) => ({ ...s, chat: [] }))}>Clear chat</button>}
         </div>

@@ -9,7 +9,7 @@ import Plan from "../components/Plan";
 import Timer from "../components/Timer";
 import Meals from "../components/Meals";
 import Coach from "../components/Coach";
-import AuthBar from "../components/AuthBar";
+import AuthMenu, { type AuthMode } from "../components/AuthMenu";
 
 const TABS = ["Train", "Plan", "Timer", "Meals", "Coach"] as const;
 
@@ -19,6 +19,7 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [syncMsg, setSyncMsg] = useState("");
+  const [authMode, setAuthMode] = useState<AuthMode>(null);
   const syncedFor = useRef<string | null>(null);
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userId = session?.user.id ?? null;
@@ -28,7 +29,10 @@ export default function Home() {
     setReady(true);
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === "PASSWORD_RECOVERY") setAuthMode("newpass");
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -74,9 +78,13 @@ export default function Home() {
 
   return (
     <main>
-      <h1>Coach</h1>
-      <p className="sub">Calisthenics &amp; MMA progression, meal plans, and an AI coach that learns you.</p>
-      <AuthBar session={session} syncMsg={syncMsg} onSignedOut={signedOut} />
+      <header className="top">
+        <div>
+          <h1>Coach</h1>
+          <p className="sub">Calisthenics &amp; MMA progression, meal plans, and an AI coach that learns you.</p>
+        </div>
+        <AuthMenu session={session} syncMsg={syncMsg} mode={authMode} setMode={setAuthMode} onSignedOut={signedOut} />
+      </header>
       <div className="tabs">
         {TABS.map((t) => (
           <button key={t} className={t === tab ? "on" : ""} onClick={() => setTab(t)}>{t}</button>
@@ -85,10 +93,10 @@ export default function Home() {
       {!ready ? <p className="muted">Loading…</p> : (
         <>
           {tab === "Train" && <Tracker state={state} setState={setState} />}
-          {tab === "Plan" && <Plan state={state} setState={setState} signedIn={!!session} />}
+          {tab === "Plan" && <Plan state={state} setState={setState} signedIn={!!session} onSignIn={() => setAuthMode("signin")} />}
           {tab === "Timer" && <Timer />}
           {tab === "Meals" && <Meals state={state} setState={setState} />}
-          {tab === "Coach" && <Coach state={state} setState={setState} signedIn={!!session} />}
+          {tab === "Coach" && <Coach state={state} setState={setState} signedIn={!!session} onSignIn={() => setAuthMode("signin")} />}
         </>
       )}
       <p className="muted" style={{ marginTop: 32 }}>

@@ -2,18 +2,25 @@
 import { useState } from "react";
 import type { AppState } from "../lib/storage.ts";
 import { getApiKey, setApiKey } from "../lib/storage.ts";
-import { askCoach } from "../lib/coachClient.ts";
+import { askCoach, coachMode } from "../lib/coachClient.ts";
 import { extractNote } from "../lib/coachPrompt.ts";
 import { fallbackReply } from "../lib/fallbackCoach.ts";
 
-type Props = { state: AppState; setState: (f: (s: AppState) => AppState) => void };
+type Props = { state: AppState; setState: (f: (s: AppState) => AppState) => void; signedIn: boolean };
 
-export default function Coach({ state, setState }: Props) {
+const MODE_LABEL = {
+  server: "AI coach on (signed in).",
+  key: "AI coach on (your API key).",
+  offline: "Offline coach. Sign in, or add your own Anthropic API key, to turn on the AI coach.",
+};
+
+export default function Coach({ state, setState, signedIn }: Props) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(getApiKey());
   const [showKey, setShowKey] = useState(false);
   const [err, setErr] = useState("");
+  const mode = coachMode(signedIn, key);
 
   async function send() {
     const text = input.trim();
@@ -22,7 +29,7 @@ export default function Coach({ state, setState }: Props) {
     setState((s) => ({ ...s, chat }));
     setInput(""); setBusy(true); setErr("");
     try {
-      const raw = key ? await askCoach(key, state, chat) : fallbackReply(text, state);
+      const raw = mode === "offline" ? fallbackReply(text, state) : await askCoach(mode, key, state, chat);
       const { text: reply, note } = extractNote(raw);
       setState((s) => ({
         ...s,
@@ -39,13 +46,11 @@ export default function Coach({ state, setState }: Props) {
     <section>
       <div className="card">
         <div className="row">
-          <div className="grow muted">
-            {key ? "AI coach on (Claude)." : "Offline coach. Add an Anthropic API key to turn on the AI coach."}
-          </div>
-          <button className="ghost" onClick={() => setShowKey(!showKey)}>{showKey ? "Close" : "API key"}</button>
+          <div className="grow muted">{MODE_LABEL[mode]}</div>
+          {!signedIn && <button className="ghost" onClick={() => setShowKey(!showKey)}>{showKey ? "Close" : "Own API key"}</button>}
           {state.chat.length > 0 && <button className="ghost" onClick={() => setState((s) => ({ ...s, chat: [] }))}>Clear chat</button>}
         </div>
-        {showKey && (
+        {showKey && !signedIn && (
           <div className="row" style={{ marginTop: 10 }}>
             <input className="grow" type="password" placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value)} />
             <button className="primary" onClick={() => { setApiKey(key.trim()); setShowKey(false); }}>Save</button>
@@ -56,7 +61,7 @@ export default function Coach({ state, setState }: Props) {
 
       <div className="card">
         {state.chat.length === 0 && (
-          <p className="muted">Try: &quot;Build me a 3-day week around my levels&quot; or &quot;I train Mon/Wed/Fri at a park with a pull-up bar.&quot;</p>
+          <p className="muted">Try: &quot;Why did my calories drop?&quot; or &quot;I train Mon/Wed/Fri at a park with a pull-up bar.&quot;</p>
         )}
         {state.chat.map((m, i) => <div key={i} className={`msg ${m.role}`}>{m.content}</div>)}
         {busy && <div className="msg assistant muted">Coach is thinking…</div>}

@@ -6,12 +6,14 @@ export type Targets = { calories: number; proteinG: number; carbsG: number; fatG
 
 /**
  * Rough maintenance estimate for an active person: bodyweight (lb) x 15.
- * Cut = -400 kcal, build = +250 kcal. Protein 0.8 g per lb, fat 25% of calories.
+ * Cut = -400 kcal, build = +250 kcal, plus the app's trend adjustment (capped at ±600).
+ * Calories never go below bodyweight x 11. Protein 0.8 g per lb, fat 25% of calories.
  */
-export function targetsFor(weightLb: number, goal: Goal): Targets {
+export function targetsFor(weightLb: number, goal: Goal, adjust = 0): Targets {
   const maintenance = Math.round(weightLb * 15);
   const delta = goal === "cut" ? -400 : goal === "build" ? 250 : 0;
-  const calories = maintenance + delta;
+  const adj = Math.max(-600, Math.min(600, adjust));
+  const calories = Math.max(Math.round(weightLb * 11), maintenance + delta + adj);
   const proteinG = Math.round(weightLb * 0.8);
   const fatG = Math.round((calories * 0.25) / 9);
   const carbsG = Math.max(0, Math.round((calories - proteinG * 4 - fatG * 9) / 4));

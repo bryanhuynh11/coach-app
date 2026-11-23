@@ -2,6 +2,31 @@
 
 Newest first. Each entry: what was planned, what changed, what's next.
 
+## 2026-11-22 — Session 2: Milestone 2
+**Plan:** Make the app usable by other people (accounts, a coach without an API key) and add three features I'll use daily: round timer, weight trend, weekly program.
+
+**Decisions**
+- Supabase instead of Vercel: auth + Postgres + Edge Functions, all callable from the static GitHub Pages site. The anon key ships in the bundle; row-level security is what protects data.
+- One `app_state` JSON row per user instead of normalized tables. The whole state is small, and it kept sync to one read on sign-in plus a debounced write. On sign-in the newer copy wins (`pickNewer`).
+- The coach function owns the API key, the rules, the model and max tokens. It enforces a per-user daily limit (default 40) so a friend can't run up the bill, and logs tokens and latency per call for cost numbers later.
+- Weight → calories is a fixed rule (2-week change in 7-day averages, ±200 kcal steps, max ±600, at most every 14 days, floor of bodyweight × 11). The user taps Apply; the coach can only explain it.
+- Program generator: the coach proposes structure as JSON; `parseProgram` treats it as untrusted input, drops unknown days and ladders, caps extras at 2/day, clamps numbers, and fills every ladder item from the current level. If the reply is unusable, the default plan is used.
+- Timer cues use Web Audio (no sound files) and the Wake Lock API so the phone screen stays on.
+
+**Built**
+- `lib/weight.ts`, `lib/timer.ts`, `lib/program.ts`, `lib/supabase.ts`, `lib/sync.ts`; reworked `coachPrompt.ts`, `coachClient.ts`, `storage.ts`, `nutrition.ts`
+- Plan and Timer tabs, bodyweight section in Meals, sign-in bar
+- `supabase/migrations/0001_init.sql`, `supabase/functions/coach/index.ts` (type-checked with `deno check`)
+- 17 new tests (22 total, all passing); builds with and without Supabase env vars
+
+**Caught in testing**
+- My calorie-cap test assumed −600 could always apply, but at 180 lb on a cut the bodyweight × 11 floor binds first. The code was right; the test was wrong.
+
+**Next**
+- Create the Supabase project and deploy the function (`docs/SETUP-SUPABASE.md`)
+- Hand the app to 2 training partners; log feedback
+- M3: coach eval set and usage dashboard
+
 ## 2026-11-15 — Session 1: scaffold and v0
 **Plan:** Pick the moonshot, scaffold it so it can last through Dec 13, and ship a usable v0.
 

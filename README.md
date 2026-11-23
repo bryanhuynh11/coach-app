@@ -5,8 +5,11 @@ Calisthenics & MMA conditioning progression, meal plans, and an AI coach that le
 **Live:** https://bryanhuynh11.github.io/coach/
 
 - **Train:** five skill ladders (push, pull, legs, core, MMA conditioning). Log your sets; hit the target in two sessions and the next level unlocks.
-- **Meals:** calorie and protein targets from your bodyweight and goal, a meal split, and a meal-prep routine.
-- **Coach:** chat with a Claude-powered coach that sees your levels and recent sessions and saves notes about you to use in future replies. Works offline with a rule-based coach if you don't add an API key.
+- **Plan:** pick your training days and the coach builds your week. The app checks its plan and fills in your current level for every exercise.
+- **Timer:** round timer with Muay Thai, boxing and MMA presets, a bell and a 10-second warning.
+- **Meals:** log your weight; targets follow your 7-day average, and if your trend stalls for 2 weeks the app suggests a 200 kcal change.
+- **Coach:** a Claude-powered coach that sees your levels, sessions and weight trend, and saves notes about you.
+- **Accounts:** sign in by email link to sync across devices and use the coach without your own API key (Supabase; see `docs/SETUP-SUPABASE.md`).
 
 Built for TCSS 490 (Artifact 5, moonshot). See `docs/PLAN.md` for the roadmap and `LOG.md` for the build log.
 

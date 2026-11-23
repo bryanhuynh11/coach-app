@@ -6,9 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --test tests/*.test.ts",
+    "deploy:portfolio": "bash scripts/deploy-portfolio.sh"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "next": "15.5.4",
     "react": "19.1.1",
     "react-dom": "19.1.1"

@@ -1,0 +1,111 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { PRESETS, cueFor, formatClock, timerAt, totalDuration, type TimerConfig, type TimerState } from "../lib/timer.ts";
+
+type Cue = "start" | "rest" | "done" | "warn";
+
+function play(ctx: AudioContext, cue: Cue) {
+  const pattern: Record<Cue, { f: number; n: number; gap: number; len: number }> = {
+    start: { f: 880, n: 1, gap: 0, len: 1.4 },
+    rest: { f: 660, n: 2, gap: 0.35, len: 0.8 },
+    done: { f: 880, n: 3, gap: 0.35, len: 0.9 },
+    warn: { f: 1320, n: 3, gap: 0.15, len: 0.08 },
+  };
+  const p = pattern[cue];
+  for (let i = 0; i < p.n; i++) {
+    const t = ctx.currentTime + i * p.gap;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = cue === "warn" ? "square" : "sine";
+    osc.frequency.value = p.f;
+    gain.gain.setValueAtTime(0.4, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + p.len);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + p.len);
+  }
+}
+
+export default function Timer() {
+  const [cfg, setCfg] = useState<TimerConfig>(PRESETS[0].config);
+  const [elapsed, setElapsed] = useState(0);
+  const [running, setRunning] = useState(false);
+  const startedAt = useRef(0);
+  const base = useRef(0);
+  const prev = useRef<TimerState | null>(null);
+  const audio = useRef<AudioContext | null>(null);
+  const wake = useRef<{ release: () => Promise<void> } | null>(null);
+
+  const st = timerAt(cfg, elapsed);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setElapsed(base.current + (performance.now() - startedAt.current) / 1000), 200);
+    return () => clearInterval(id);
+  }, [running]);
+
+  useEffect(() => {
+    if (!running) return;
+    const cue = cueFor(cfg, prev.current, st);
+    if (cue && audio.current) play(audio.current, cue);
+    prev.current = st;
+    if (st.phase === "done") stop();
+  }); // runs each tick
+
+  async function start() {
+    if (!audio.current) audio.current = new AudioContext();
+    await audio.current.resume();
+    if (st.phase === "done") { setElapsed(0); base.current = 0; prev.current = null; }
+    else base.current = elapsed;
+    startedAt.current = performance.now();
+    setRunning(true);
+    try {
+      const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
+      wake.current = (await nav.wakeLock?.request("screen")) ?? null;
+    } catch { /* not supported; fine */ }
+  }
+  function stop() {
+    setRunning(false);
+    wake.current?.release().catch(() => {});
+    wake.current = null;
+  }
+  function reset() { stop(); setElapsed(0); base.current = 0; prev.current = null; }
+
+  const set = (k: keyof TimerConfig, v: number) => { reset(); setCfg((c) => ({ ...c, [k]: Math.max(k === "restSec" || k === "warnSec" ? 0 : 1, v || 0) })); };
+  const label = st.phase === "done" ? "Done" : st.phase === "rest" ? `Rest · next is round ${st.round + 1}` : `Round ${st.round} of ${cfg.rounds}`;
+  const warn = st.phase === "round" && st.remaining <= cfg.warnSec && running;
+
+  return (
+    <section>
+      <div className={`card timer phase-${st.phase} ${warn ? "warn" : ""}`}>
+        <div className="phase">{label}</div>
+        <div className="clock">{formatClock(st.phase === "done" ? 0 : st.remaining)}</div>
+        <div className="row" style={{ justifyContent: "center" }}>
+          {running
+            ? <button className="primary big" onClick={() => { base.current = elapsed; stop(); }}>Pause</button>
+            : <button className="primary big" onClick={start}>{elapsed > 0 && st.phase !== "done" ? "Resume" : "Start"}</button>}
+          <button className="ghost" onClick={reset}>Reset</button>
+        </div>
+        <div className="muted" style={{ textAlign: "center", marginTop: 8 }}>
+          Total {formatClock(totalDuration(cfg))} · bell at each round, {cfg.warnSec}s warning beeps
+        </div>
+      </div>
+      <div className="card">
+        <h2>Rounds</h2>
+        <div className="row">
+          <select value={PRESETS.findIndex((p) => JSON.stringify(p.config) === JSON.stringify(cfg))}
+            onChange={(e) => { reset(); const p = PRESETS[Number(e.target.value)]; if (p) setCfg(p.config); }}>
+            <option value={-1}>Custom</option>
+            {PRESETS.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
+          </select>
+        </div>
+        <div className="row" style={{ marginTop: 10 }}>
+          <label className="muted">Rounds <input type="number" min={1} value={cfg.rounds} onChange={(e) => set("rounds", Number(e.target.value))} /></label>
+          <label className="muted">Round (sec) <input type="number" min={1} value={cfg.roundSec} onChange={(e) => set("roundSec", Number(e.target.value))} /></label>
+          <label className="muted">Rest (sec) <input type="number" min={0} value={cfg.restSec} onChange={(e) => set("restSec", Number(e.target.value))} /></label>
+          <label className="muted">Warning (sec) <input type="number" min={0} value={cfg.warnSec} onChange={(e) => set("warnSec", Number(e.target.value))} /></label>
+        </div>
+      </div>
+    </section>
+  );
+}

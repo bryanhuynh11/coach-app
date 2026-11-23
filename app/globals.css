@@ -25,3 +25,19 @@ button:disabled { opacity:.5; cursor:default; }
 .msg.assistant { background:#1b1f24; border-left:3px solid var(--accent); margin-right:15%; }
 .toast { color: var(--ok); font-weight:600; }
 table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+.tabs { overflow-x: auto; }
+.authbar { padding: 12px 16px; }
+.daychips button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:6px 12px; font:inherit; cursor:pointer; }
+.daychips button.on { border-color:var(--accent); color:var(--text); background:#2a1712; }
+.check { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+.check:last-child { border-bottom:0; }
+.check input { margin-top:4px; accent-color: var(--accent); }
+.check.done b { text-decoration: line-through; color: var(--muted); }
+.suggest { border-color: var(--accent); }
+.timer { text-align:center; padding:28px 16px; transition: background .3s; }
+.timer .phase { font-size:16px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.timer .clock { font-size: clamp(72px, 22vw, 140px); font-weight:700; font-variant-numeric: tabular-nums; line-height:1.1; margin:8px 0 16px; }
+.timer.phase-round .phase { color: var(--accent); }
+.timer.phase-rest .phase, .timer.phase-rest .clock { color: var(--ok); }
+.timer.warn { background:#2a1712; }
+button.big { padding: 12px 28px; font-size: 17px; }

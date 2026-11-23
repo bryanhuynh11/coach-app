@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what was planned, what changed, what's next.
 
+## 2026-11-22 — Session 2c: "Application error" after deploy
+- Safari showed "Application error: a client-side exception" after the sign-in deploy. Cause: Safari kept the earlier cached page, which asks for code files (e.g. `page-1e96e…js`) that the new deploy deleted; GitHub Pages returned 404 for them.
+- Fixes: restored every old `/coach/_next` file from the portfolio's git history; `deploy-portfolio.sh` now copies over the old build instead of deleting it; added `app/global-error.tsx`, which reloads once automatically and otherwise shows a Reload button and the error text.
+- Lesson: on a static host with long browser caching, never delete hashed asset files on deploy.
+
 ## 2026-11-22 — Session 2b: sign-in UI, input fixes
 - Feedback from using it: clearing "Starting weight" snapped back to 170, and the timer's number boxes snapped to 1. Inputs now keep an empty value while you type.
 - Asked for Sign in / Sign up in the top right. Replaced the magic-link bar with `AuthMenu`: email + password sign-up and sign-in, forgot-password flow (handles Supabase's PASSWORD_RECOVERY event), magic link kept as an option. Coach and Plan tabs get a Sign in button when the coach is offline.

@@ -18,6 +18,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* If a cached page asks for code files that a newer deploy replaced, reload once to get the fresh page. */}
         <script dangerouslySetInnerHTML={{ __html: RELOAD_ON_STALE }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>{children}</body>
     </html>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { COMBO_LEVELS, comboEvery, makeCombo, spoken } from "../lib/combos.ts";
 import { PRESETS, cueFor, formatClock, timerAt, totalDuration, type TimerConfig, type TimerState } from "../lib/timer.ts";
 
 type Cue = "start" | "rest" | "done" | "warn";
@@ -37,6 +38,18 @@ export default function Timer() {
   const wake = useRef<{ release: () => Promise<void> } | null>(null);
 
   const st = timerAt(cfg, elapsed);
+  const [comboOn, setComboOn] = useState(true);
+  const [comboLvl, setComboLvl] = useState(0);
+  const [voice, setVoice] = useState(true);
+  const [combo, setCombo] = useState<string[]>([]);
+  const lastCall = useRef(-99);
+
+  function callCombo() {
+    const c = makeCombo(comboLvl);
+    setCombo(c);
+    if (!voice || typeof speechSynthesis === "undefined") return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken(c)); u.rate = 1.15; speechSynthesis.speak(u); } catch { /* no speech; text still shows */ }
+  }
 
   useEffect(() => {
     if (!running) return;
@@ -50,6 +63,12 @@ export default function Timer() {
     if (cue && audio.current) play(audio.current, cue);
     prev.current = st;
     if (st.phase === "done") stop();
+    // Combo calls: a new one every few seconds during rounds, never in the last 3 seconds.
+    if (comboOn && st.phase === "round" && st.remaining > 3 && elapsed - lastCall.current >= comboEvery(comboLvl)) {
+      lastCall.current = elapsed;
+      callCombo();
+    }
+    if (st.phase !== "round" && combo.length) setCombo([]);
   }); // runs each tick
 
   async function start() {
@@ -69,7 +88,7 @@ export default function Timer() {
     wake.current?.release().catch(() => {});
     wake.current = null;
   }
-  function reset() { stop(); setElapsed(0); base.current = 0; prev.current = null; }
+  function reset() { stop(); setElapsed(0); base.current = 0; prev.current = null; lastCall.current = -99; setCombo([]); }
 
   // Inputs keep what you type (even empty) and only update the timer when it's a valid number.
   const [draft, setDraft] = useState<Partial<Record<keyof TimerConfig, string>>>({});
@@ -94,6 +113,12 @@ export default function Timer() {
       <div className={`card timer phase-${st.phase} ${warn ? "warn" : ""}`}>
         <div className="phase">{label}</div>
         <div className="clock">{formatClock(st.phase === "done" ? 0 : st.remaining)}</div>
+        {comboOn && (
+          <div className="combo" aria-live="polite">
+            <div className="combocall">{combo.length ? combo.join("  ›  ") : running ? "" : "Combos will be called here"}</div>
+            <div className="muted">{combo.length ? spoken(combo) : ""}</div>
+          </div>
+        )}
         <div className="row" style={{ justifyContent: "center" }}>
           {running
             ? <button className="primary big" onClick={() => { base.current = elapsed; stop(); }}>Pause</button>
@@ -103,6 +128,17 @@ export default function Timer() {
         <div className="muted" style={{ textAlign: "center", marginTop: 8 }}>
           Total {formatClock(totalDuration(cfg))} · bell at each round, {cfg.warnSec}s warning beeps
         </div>
+      </div>
+      <div className="card">
+        <h2>Combo caller</h2>
+        <div className="row">
+          <label className="muted row"><input type="checkbox" checked={comboOn} onChange={(e) => setComboOn(e.target.checked)} /> Call combos</label>
+          <label className="muted row"><input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} /> Say them out loud</label>
+        </div>
+        <div className="daychips row" style={{ marginTop: 10 }}>
+          {COMBO_LEVELS.map((l, i) => <button key={l} className={i === comboLvl ? "on" : ""} onClick={() => setComboLvl(i)}>{l}</button>)}
+        </div>
+        <p className="muted" style={{ marginTop: 8 }}>1 jab · 2 cross · 3 lead hook · 4 rear hook · 5 lead uppercut · 6 rear uppercut. Intermediate adds slips, rolls and lead kicks; Advanced adds rear kicks, teeps, sprawls and level changes. A new combo every {comboEvery(comboLvl)} seconds.</p>
       </div>
       <div className="card">
         <h2>Rounds</h2>

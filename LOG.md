@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what was planned, what changed, what's next.
 
+## 2026-12-07 — Session 4: game layer, check-in, combo caller (Week 4/5 sprint)
+**Plan:** Bring the best parts of the /coach-beta UI into the real app so there's one version, without touching accounts or the AI coach.
+
+**Decisions**
+- XP, rank and streak come only from logged sessions (`lib/gamify.ts`): 20 XP for showing up, the work done, +25 for a clean session, and a bonus for harder levels. The coach never awards anything.
+- The recovery check-in is a fixed rule (`lib/checkin.ts`): sleep, soreness and energy (1–5) → readiness 0–100 → full, normal or easy-day advice. It advises; it doesn't block logging.
+- Combo calls use the standard 1–6 punch numbers. Levels add slips/rolls/kicks, then teeps/sprawls/level changes. Calls stop in the last 3 seconds of a round.
+
+**Built**
+- Top bar with level badge, rank, XP to next level and streak (`components/Hud.tsx`)
+- Level-up screen when a ladder unlocks (`components/LevelUp.tsx`); "On target" button to fill sets quickly
+- Recovery check-in with a readiness gauge (`components/CheckIn.tsx`), saved per day in `checkins` (synced with the rest of the state)
+- 12-week training-days grid (`components/Heatmap.tsx`)
+- Combo caller in the Timer with on-screen and spoken calls (`lib/combos.ts`)
+- Fight-night restyle: red/gold palette, Oswald + Barlow
+- 8 new tests (30 total, all passing); type-check and static build clean; checked desktop and phone layouts in a headless browser
+
+**Next**
+- Retire /coach-beta now that its main features live here
+- Show and tell feedback into `docs/feedback.md`; final portfolio reflection by Dec 13
 ## 2026-11-22 — Session 2c: "Application error" after deploy
 - Safari showed "Application error: a client-side exception" after the sign-in deploy. Cause: Safari kept the earlier cached page, which asks for code files (e.g. `page-1e96e…js`) that the new deploy deleted; GitHub Pages returned 404 for them.
 - Fixes: restored every old `/coach/_next` file from the portfolio's git history; `deploy-portfolio.sh` now copies over the old build instead of deleting it; added `app/global-error.tsx`, which reloads once automatically and otherwise shows a Reload button and the error text.

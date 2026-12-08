@@ -2,6 +2,7 @@
 import type { CoachState } from "./coachPrompt.ts";
 import type { WeightEntry } from "./weight.ts";
 import type { WeekPlan } from "./program.ts";
+import type { CheckIn } from "./checkin.ts";
 
 const KEY = "coach-app:v1";
 
@@ -15,6 +16,7 @@ export type AppState = CoachState & {
   trainingDays: string[];
   plan?: WeekPlan;
   planDone: Record<string, boolean>;
+  checkins: CheckIn[];
   updatedAt?: string;
 };
 
@@ -27,6 +29,7 @@ export const EMPTY: AppState = {
   calorieAdjust: 0,
   trainingDays: ["Mon", "Wed", "Fri"],
   planDone: {},
+  checkins: [],
 };
 
 export function withDefaults(s: Partial<AppState> | null | undefined): AppState {

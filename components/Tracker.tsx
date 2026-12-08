@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { LADDERS, nextLevel, passesLevel, type SessionLog } from "../lib/progressions.ts";
 import type { AppState } from "../lib/storage.ts";
+import CheckIn from "./CheckIn";
+import Heatmap from "./Heatmap";
+import LevelUp, { type LevelUpInfo } from "./LevelUp";
 
 type Props = { state: AppState; setState: (f: (s: AppState) => AppState) => void };
 
@@ -9,6 +12,7 @@ export default function Tracker({ state, setState }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const [inputs, setInputs] = useState<string[]>([]);
   const [toast, setToast] = useState("");
+  const [up, setUp] = useState<LevelUpInfo | null>(null);
 
   function log(ladderId: string) {
     const ladder = LADDERS.find((l) => l.id === ladderId)!;
@@ -16,19 +20,20 @@ export default function Tracker({ state, setState }: Props) {
     const lv = ladder.levels[cur];
     const results = inputs.slice(0, lv.sets).map((v) => Number(v) || 0);
     const entry: SessionLog = { date: new Date().toISOString(), ladderId, level: cur, results };
-    setState((s) => {
-      const history = [...s.history, entry];
-      const nl = nextLevel(ladder, cur, history);
-      if (nl > cur) setToast(`Level up! ${ladder.title}: ${ladder.levels[nl].name} unlocked.`);
-      else setToast(passesLevel(lv, results) ? "Target hit. One more like that to level up." : "Logged. Keep building.");
-      return { ...s, history, levels: { ...s.levels, [ladderId]: nl } };
-    });
+    const nl = nextLevel(ladder, cur, [...state.history, entry]);
+    if (nl > cur) {
+      setToast(`Level up! ${ladder.title}: ${ladder.levels[nl].name} unlocked.`);
+      setUp({ ladder: ladder.title, from: lv, to: ladder.levels[nl], last: nl === ladder.levels.length - 1 });
+    } else setToast(passesLevel(lv, results) ? "Target hit. One more like that to level up." : "Logged. Keep building.");
+    setState((s) => ({ ...s, history: [...s.history, entry], levels: { ...s.levels, [ladderId]: nl } }));
     setOpen(null);
     setInputs([]);
   }
 
   return (
     <section>
+      {up && <LevelUp info={up} onClose={() => setUp(null)} />}
+      <CheckIn state={state} setState={setState} />
       {toast && <p className="toast">{toast}</p>}
       {LADDERS.map((ladder) => {
         const cur = state.levels[ladder.id] ?? 0;
@@ -55,12 +60,14 @@ export default function Tracker({ state, setState }: Props) {
                     <input type="number" min={0} value={inputs[i] ?? ""} onChange={(e) => { const n = [...inputs]; n[i] = e.target.value; setInputs(n); }} />
                   </label>
                 ))}
+                <button className="ghost" onClick={() => setInputs(Array(lv.sets).fill(String(lv.target)))}>On target</button>
                 <button className="primary" onClick={() => log(ladder.id)}>Save</button>
               </div>
             )}
           </div>
         );
       })}
+      <Heatmap state={state} />
       {state.history.length > 0 && (
         <div className="card">
           <h2>Recent sessions</h2>

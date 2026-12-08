@@ -9,6 +9,7 @@ import Plan from "../components/Plan";
 import Timer from "../components/Timer";
 import Meals from "../components/Meals";
 import Coach from "../components/Coach";
+import Hud from "../components/Hud";
 import AuthMenu, { type AuthMode } from "../components/AuthMenu";
 
 const TABS = ["Train", "Plan", "Timer", "Meals", "Coach"] as const;
@@ -85,6 +86,7 @@ export default function Home() {
         </div>
         <AuthMenu session={session} syncMsg={syncMsg} mode={authMode} setMode={setAuthMode} onSignedOut={signedOut} />
       </header>
+      {ready && <Hud state={state} />}
       <div className="tabs">
         {TABS.map((t) => (
           <button key={t} className={t === tab ? "on" : ""} onClick={() => setTab(t)}>{t}</button>

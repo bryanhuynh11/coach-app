@@ -71,8 +71,8 @@ header.top { background: linear-gradient(90deg, #7a1b18, #1a1013 55%, var(--pane
 .slider small { display:block; font-size:12px; }
 .slider input { accent-color: var(--accent); width:100%; padding:0; border:0; background:none; }
 .advice { border-left:3px solid; padding:6px 10px; margin:10px 0; background:#ffffff08; border-radius:0 8px 8px 0; }
-.heat { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, 1fr); gap:4px; overflow-x:auto; }
-.heat i { display:block; min-width:12px; aspect-ratio:1; border-radius:3px; background:#24242a; }
+.heat { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, 16px); grid-auto-columns:16px; gap:4px; overflow-x:auto; justify-content:start; }
+.heat i { display:block; width:16px; height:16px; border-radius:3px; background:#24242a; }
 .heat i.t { outline:2px solid var(--accent); }
 .lvup { text-align:center; border:2px solid var(--gold); background: radial-gradient(circle at 50% 0, #f4b52c33, var(--panel) 60%); max-width:440px; animation: pop .55s cubic-bezier(.2,1.6,.4,1); }
 .lvtitle { font-size: clamp(44px, 12vw, 64px); font-weight:700; color: var(--gold); line-height:1; margin: 6px 0; }

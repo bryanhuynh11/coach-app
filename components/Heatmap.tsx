@@ -9,7 +9,7 @@ export default function Heatmap({ state }: { state: AppState }) {
   const trained = days.filter((d) => d.xp > 0).length;
   return (
     <div className="card">
-      <div className="row"><h2 className="grow" style={{ margin: 0 }}>Training days</h2><span className="muted">{trained} days in the last 12 weeks</span></div>
+      <div className="row"><h2 className="grow" style={{ margin: 0 }}>Training days</h2><span className="muted">{trained} {trained === 1 ? "day" : "days"} in the last 12 weeks</span></div>
       <div className="heat" style={{ marginTop: 12 }}>
         {days.map((d) => (
           <i key={d.date} title={`${d.date}${d.xp ? `: ${d.xp} XP` : ""}`} className={d.date === today ? "t" : ""}
